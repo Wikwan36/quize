@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz astronomiczny</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #10152e, #263b70);
+    color: #222;
+    min-height: 100vh;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 800px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px #0005;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #273c75;
+    font-size: 32px;
+}
+
+header p {
+    color: #666;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.progress {
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #4776e6;
+    transition: width .3s;
+}
+
+.question {
+    padding: 20px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.question h3 {
+    color: #273c75;
+    margin-top: 0;
+}
+
+.question label {
+    display: block;
+    padding: 10px;
+    margin: 7px 0;
+    background: #f3f5fa;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.question label:hover {
+    background: #e1e9ff;
+}
+
+.question input {
+    margin-right: 10px;
+}
+
+.question input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.question input:disabled {
+    cursor: not-allowed;
+}
+
+.feedback {
+    display: none;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.correct {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.incorrect {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+button {
+    border: none;
+    padding: 14px 25px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    opacity: .9;
+}
+
+#checkBtn {
+    background: #4776e6;
+    color: white;
+    width: 100%;
+    margin-top: 25px;
+}
+
+#restartBtn {
+    background: #16a34a;
+    color: white;
+    width: 100%;
+    margin-top: 15px;
+    display: none;
+}
+
+#result {
+    display: none;
+    text-align: center;
+    margin-top: 30px;
+    padding: 25px;
+    background: #f1f5ff;
+    border-radius: 15px;
+}
+
+#result h2 {
+    color: #273c75;
+}
+
+.score {
+    font-size: 45px;
+    font-weight: bold;
+    color: #4776e6;
+}
+
+@media(max-width: 600px) {
+    .container {
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>🚀 Quiz astronomiczny</h1>
+    <p>Sprawdź swoją wiedzę o kosmosie!</p>
+    <p>10 pytań | Maksymalnie 10 punktów</p>
+</header>
+
+<div class="progress-info">
+    <span>Postęp testu</span>
+    <span id="progressText">0/10</span>
+</div>
+
+<div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div id="quiz"></div>
+
+<button id="checkBtn" onclick="checkAnswers()">
+    Sprawdź odpowiedzi
+</button>
+
+<div id="result">
+    <h2>Twój wynik</h2>
+    <div class="score" id="score"></div>
+    <h3 id="message"></h3>
+    <p id="percentage"></p>
+</div>
+
+<button id="restartBtn" onclick="restartQuiz()">
+    🔄 Rozpocznij test od nowa
+</button>
+
+</div>
+
+<script>
+
+const questions = [
+{
+    question: "1. Która planeta jest najbliżej Słońca?",
+    type: "radio",
+    answers: ["Wenus", "Merkury", "Mars", "Ziemia"],
+    correct: ["Merkury"],
+    explanation: "Merkury jest pierwszą planetą Układu Słonecznego, licząc od Słońca."
+},
+{
+    question: "2. Ile planet znajduje się w Układzie Słonecznym?",
+    type: "radio",
+    answers: ["7", "8", "9", "10"],
+    correct: ["8"],
+    explanation: "Układ Słoneczny składa się z ośmiu planet."
+},
+{
+    question: "3. Które z poniższych obiektów są gwiazdami?",
+    type: "checkbox",
+    answers: ["Słońce", "Syriusz", "Jowisz", "Betelgeza"],
+    correct: ["Słońce", "Syriusz", "Betelgeza"],
+    explanation: "Słońce, Syriusz i Betelgeza są gwiazdami. Jowisz jest planetą."
+},
+{
+    question: "4. Czy Księżyc świeci własnym światłem?",
+    type: "radio",
+    answers: ["Tak", "Nie"],
+    correct: ["Nie"],
+    explanation: "Księżyc odbija światło słoneczne."
+},
+{
+    question: "5. Jak nazywa się galaktyka, w której znajduje się Układ Słoneczny?",
+    type: "radio",
+    answers: ["Andromeda", "Droga Mleczna", "Galaktyka Trójkąta", "Sombrero"],
+    correct: ["Droga Mleczna"],
+    explanation: "Układ Słoneczny znajduje się w galaktyce Droga Mleczna."
+},
+{
+    question: "6. Ile trwa jeden obrót Ziemi wokół własnej osi?",
+    type: "radio",
+    answers: ["12 godzin", "24 godziny", "30 dni", "365 dni"],
+    correct: ["24 godziny"],
+    explanation: "Jeden obrót Ziemi względem Słońca trwa około 24 godzin."
+},
+{
+    question: "7. Wpisz nazwę planety znanej z charakterystycznych pierścieni.",
+    type: "text",
+    correct: ["Saturn"],
+    explanation: "Saturn słynie z charakterystycznego systemu pierścieni."
+},
+{
+    question: "8. Czy Ziemia krąży wokół Słońca?",
+    type: "radio",
+    answers: ["Tak", "Nie"],
+    correct: ["Tak"],
+    explanation: "Ziemia wykonuje ruch obiegowy wokół Słońca."
+},
+{
+    question: "9. Co jest przyczyną występowania pór roku?",
+    type: "radio",
+    answers: [
+        "Zmiana odległości Ziemi od Słońca",
+        "Nachylenie osi Ziemi i ruch obiegowy",
+        "Zmiana rozmiaru Słońca",
+        "Obrót Księżyca"
+    ],
+    correct: ["Nachylenie osi Ziemi i ruch obiegowy"],
+    explanation: "Pory roku wynikają z nachylenia osi Ziemi i jej ruchu wokół Słońca."
+},
+{
+    question: "10. Jak nazywa się naturalny satelita Ziemi?",
+    type: "radio",
+    answers: ["Fobos", "Europa", "Księżyc", "Tytan"],
+    correct: ["Księżyc"],
+    explanation: "Księżyc jest naturalnym satelitą Ziemi."
+}
+];
+
+const quiz = document.getElementById("quiz");
+
+function loadQuiz() {
+    quiz.innerHTML = "";
+
+    questions.forEach((q, index) => {
+        let html = `
+        <div class="question" id="question${index}">
+            <h3>${q.question}</h3>
+        `;
+
+        if (q.type === "text") {
+            html += `
+            <input type="text"
+                   id="answer${index}"
+                   placeholder="Wpisz odpowiedź...">
+            `;
+        } else {
+            q.answers.forEach(answer => {
+                html += `
+                <label>
+                    <input type="${q.type}"
+                           name="question${index}"
+                           value="${answer}">
+                    ${answer}
+                </label>
+                `;
+            });
+        }
+
+        html += `
+            <div class="feedback" id="feedback${index}"></div>
+        </div>
+        `;
+
+        quiz.innerHTML += html;
+    });
+
+    updateProgress();
+}
+
+function getAnswer(index) {
+    const q = questions[index];
+
+    if (q.type === "text") {
+        return document.getElementById("answer" + index)
+            .value.trim();
+    }
+
+    return Array.from(
+        document.querySelectorAll(
+            `input[name="question${index}"]:checked`
+        )
+    ).map(input => input.value);
+}
+
+function checkAnswers() {
+    let score = 0;
+
+    questions.forEach((q, index) => {
+        const userAnswer = getAnswer(index);
+
+        let isCorrect;
+
+        if (q.type === "text") {
+            isCorrect =
+                userAnswer.toLowerCase() ===
+                q.correct[0].toLowerCase();
+        } else {
+            isCorrect =
+                userAnswer.length === q.correct.length &&
+                q.correct.every(answer =>
+                    userAnswer.includes(answer)
+                );
+        }
+
+        if (isCorrect) score++;
+
+        const feedback =
+            document.getElementById("feedback" + index);
+
+        feedback.className =
+            "feedback " +
+            (isCorrect ? "correct" : "incorrect");
+
+        feedback.innerHTML = `
+            <strong>
+                ${isCorrect ? "✓ Poprawna odpowiedź!" : "✗ Niepoprawna odpowiedź"}
+            </strong><br>
+            <strong>Prawidłowa odpowiedź:</strong>
+            ${q.correct.join(", ")}<br>
+            <strong>Wyjaśnienie:</strong>
+            ${q.explanation}
+        `;
+    });
+
+    const percentage = score * 10;
+
+    document.getElementById("score").textContent =
+        score + "/10";
+
+    document.getElementById("percentage").textContent =
+        "Twój wynik procentowy: " + percentage + "%";
+
+    let message;
+
+    if (score >= 9) {
+        message = "🌟 Doskonale! Jesteś ekspertem kosmosu!";
+    } else if (score >= 7) {
+        message = "👏 Bardzo dobrze!";
+    } else if (score >= 5) {
+        message = "👍 Całkiem nieźle! Możesz jeszcze poćwiczyć.";
+    } else {
+        message = "📚 Warto powtórzyć wiadomości o astronomii.";
+    }
+
+    document.getElementById("message").textContent = message;
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("checkBtn").style.display = "none";
+    document.getElementById("restartBtn").style.display = "block";
+
+    document.querySelectorAll("#quiz input").forEach(input => {
+        input.disabled = true;
+    });
+
+    document.getElementById("result").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+function updateProgress() {
+    const inputs = document.querySelectorAll("#quiz input");
+    const answered = new Set();
+
+    questions.forEach((q, index) => {
+        const answer = getAnswer(index);
+
+        if (
+            (Array.isArray(answer) && answer.length > 0) ||
+            (typeof answer === "string" && answer.length > 0)
+        ) {
+            answered.add(index);
+        }
+    });
+
+    document.getElementById("progressText").textContent =
+        answered.size + "/10";
+
+    document.getElementById("progressBar").style.width =
+        (answered.size / 10 * 100) + "%";
+}
+
+function restartQuiz() {
+    document.getElementById("result").style.display = "none";
+    document.getElementById("restartBtn").style.display = "none";
+    document.getElementById("checkBtn").style.display = "block";
+
+    loadQuiz();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+quiz.addEventListener("change", updateProgress);
+quiz.addEventListener("input", updateProgress);
+
+loadQuiz();
+
+</script>
+
+</body>
+</html>
